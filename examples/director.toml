@@ -1,0 +1,21 @@
+# obs-director configuration. Every key is optional; defaults shown.
+[obs]
+url = "ws://127.0.0.1:4455"
+password = ""            # Tools > WebSocket Server Settings > Show Connect Info
+
+[sources]
+slides = "Director Slides"   # screen/window capture with the slides
+camera = "Director Camera"
+mic = "Director Mic"
+# slides_kind = "xshm_input_v2"   # override auto-detected kinds; see `obs-director kinds`
+
+[scenes]
+pip_corner = "bottom-right"
+pip_scale = 0.25
+
+[director]
+slide_threshold = 10
+slide_hold = 6.0
+silence_db = -45.0
+silence_timeout = 8.0
+record = true
