@@ -33,10 +33,19 @@ def to_ffmetadata(chapters: list[dict], total: float, title: str = "") -> str:
         out += ["", "[CHAPTER]", "TIMEBASE=1/1000", f"START={start}", f"END={end}", f"title={_esc(c['title'])}"]
     return "\n".join(out) + "\n"
 
+#replaced the previous to_youtube function with a version that merges chapters that are too close together
+def to_youtube(chapters: list[dict], min_gap: float = 10.0) -> str:
+    """YouTube needs the first chapter at 00:00, >= 3 chapters, each >= 10 s.
 
-def to_youtube(chapters: list[dict]) -> str:
-    """YouTube needs the first chapter at 00:00, >= 3 chapters, each >= 10 s."""
-    return "\n".join(f"{fmt_ts(c['t'])} {c['title']}" for c in chapters) + "\n"
+    Chapters closer than `min_gap` seconds to the previous kept one are skipped
+    (they stay in chapters.json / the video file; only the YouTube text is thinned).
+    """
+    kept: list[dict] = []
+    for c in sorted(chapters, key=lambda c: c["t"]):
+        if kept and c["t"] - kept[-1]["t"] < min_gap:
+            continue
+        kept.append(c)
+    return "\n".join(f"{fmt_ts(c['t'])} {c['title']}" for c in kept) + "\n"
 
 
 def probe_duration(path: str | Path) -> float:
