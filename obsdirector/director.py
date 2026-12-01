@@ -28,6 +28,7 @@ from .vision import SlideChangeDetector, decode_data_uri
 log = logging.getLogger("obsdirector.director")
 
 COMMANDS = {"s": "slides", "c": "camera", "p": "pip", "b": "brb", "a": "auto", "m": "mark", "q": "quit"}
+MIN_CHAPTER_GAP = 1.0 #s chapters closer than this are merged into one
 
 
 class Director:
@@ -41,7 +42,7 @@ class Director:
         self.events = open(self.dir / "events.jsonl", "w")
         self.detector = SlideChangeDetector(threshold=int(d["slide_threshold"]))
         self.silence = SilenceTracker(self.src["mic"], float(d["silence_db"]), clock=clock)
-        self.cmds: queue.Queue[str] = queue.Queue()
+        self.cmds: queue.Queue[tuple[str, str]] = queue.Queue()  #replaced this with a queue of strings instead of tuples
         self.state = self.sc["pip"]
         self.state_since = clock()
         self.manual_until = 0.0
@@ -67,15 +68,16 @@ class Director:
         self.events.flush()
         log.info("%-8s %s", kind, " ".join(f"{k}={v}" for k, v in kw.items()))
 
-    def add_chapter(self, title: str) -> None:
+    def add_chapter(self, title: str) -> None: #replaced the previous add chapter becasue it was not merging chapters that were too close together
         t = round(self.now_t(), 3) if self.chapters else 0.0  # first chapter must start at 0
-        if self.chapters and t - self.chapters[-1]["t"] < 1.0:
+        merged = bool(self.chapters) and t - self.chapters[-1]["t"] < MIN_CHAPTER_GAP
+        if merged:
             self.chapters[-1]["title"] = title  # collapse chapters that are too close together
         else:
             self.chapters.append({"t": t, "title": title})
-        if self.recording:  # native chapter markers (OBS >= 30.2, Hybrid MP4); harmless if unsupported
-            self.obs.try_request("CreateRecordChapter", {"chapterName": title})
-        self.log_event("chapter", title=title)
+            if self.recording:  # native marker (OBS >= 30.2, Hybrid MP4); only for chapters we kept
+                self.obs.try_request("CreateRecordChapter", {"chapterName": title})
+        self.log_event("chapter", title=title, merged=merged)
 
     def switch(self, scene: str, reason: str) -> None:
         if scene == self.state:
@@ -103,19 +105,20 @@ class Director:
                     self.state_since = self.clock()  # another new slide: keep it on screen longer
                 else:
                     self.switch(self.sc["slides"], "slide-change")
-
+    #replaced _stdin_reader with a version that puts tuples of (command, argument) into the queue instead of just strings
     def _stdin_reader(self) -> None:
         for line in sys.stdin:
-            c = line.strip().lower()[:1]
+            line = line.strip()
+            c = line[:1].lower()
             if c in COMMANDS:
-                self.cmds.put(COMMANDS[c])
-
-    def handle_command(self, c: str) -> bool:
+                self.cmds.put((COMMANDS[c], line[1:].strip()))  # "m Intro to RSA" -> ("mark", "Intro to RSA")
+    #replaced handle_command with a version that takes a tuple of (command, argument) instead of just a string
+    def handle_command(self, c: str, arg: str = "") -> bool:
         """Returns False when the session should end."""
         if c == "quit":
             return False
         if c == "mark":
-            self.add_chapter(f"Mark {len(self.chapters) + 1}")
+            self.add_chapter(arg or f"Mark {len(self.chapters) + 1}")
         elif c == "auto":
             self.manual_until = 0
             self.log_event("auto")
@@ -179,7 +182,8 @@ class Director:
                     self.check_slides()
                     next_poll = now + float(self.d["poll_interval"])
                 try:
-                    if not self.handle_command(self.cmds.get_nowait()):
+                    cmd, arg = self.cmds.get_nowait()
+                    if not self.handle_command(cmd, arg):
                         break
                 except queue.Empty:
                     pass
