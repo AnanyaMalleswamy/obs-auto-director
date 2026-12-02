@@ -44,15 +44,32 @@ def _ensure_input(obs: OBSClient, scene: str, name: str, kind: str, settings: di
     return r["sceneItemId"]
 
 
-def _fit(obs: OBSClient, scene: str, item: int, x: float, y: float, w: float, h: float, align: int = 5) -> None:
+def _fit(
+    obs: OBSClient,
+    scene: str,
+    item: int,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    align: int = 5,
+    bounds_type: str = "OBS_BOUNDS_SCALE_INNER",
+) -> None:
     """Place a scene item inside a box using OBS bounds (works without knowing the source size).
     align 5 = top|left (OBS_ALIGN_TOP=4 | OBS_ALIGN_LEFT=1); 0 = center."""
-    obs.request("SetSceneItemTransform", {"sceneName": scene, "sceneItemId": item, "sceneItemTransform": {
-        "positionX": x, "positionY": y, "alignment": align,
-        "boundsType": "OBS_BOUNDS_SCALE_INNER", "boundsAlignment": 0,
-        "boundsWidth": w, "boundsHeight": h,
-    }})
-
+    obs.request("SetSceneItemTransform", {
+        "sceneName": scene,
+        "sceneItemId": item,
+        "sceneItemTransform": {
+            "positionX": x,
+            "positionY": y,
+            "alignment": align,
+            "boundsType": bounds_type,
+            "boundsAlignment": 0,
+            "boundsWidth": w,
+            "boundsHeight": h,
+        },
+    })
 
 def setup(obs: OBSClient, cfg: Config) -> dict:
     src, sc = cfg["sources"], cfg["scenes"]
@@ -62,17 +79,21 @@ def setup(obs: OBSClient, cfg: Config) -> dict:
     for name in (sc["slides"], sc["camera"], sc["pip"], sc["brb"]):
         _ensure_scene(obs, name)
 
-    # full-screen slides and camera
+  
+    # full-screen slides  and camera
     s_item = _ensure_input(obs, sc["slides"], src["slides"], cfg.kind("screen"), src["slides_settings"])
-    _fit(obs, sc["slides"], s_item, 0, 0, W, H)
+    _fit(obs, sc["slides"], s_item, 0, 0, W, H, bounds_type="OBS_BOUNDS_SCALE_OUTER")
     c_item = _ensure_input(obs, sc["camera"], src["camera"], cfg.kind("camera"), src["camera_settings"])
     _fit(obs, sc["camera"], c_item, 0, 0, W, H)
 
     # picture in picture
     ps = _ensure_input(obs, sc["pip"], src["slides"], cfg.kind("screen"), src["slides_settings"])
-    _fit(obs, sc["pip"], ps, 0, 0, W, H)
+    _fit(obs, sc["pip"], ps, 0, 0, W, H, bounds_type="OBS_BOUNDS_SCALE_OUTER")
     pc = _ensure_input(obs, sc["pip"], src["camera"], cfg.kind("camera"), src["camera_settings"])
-    pw, ph, m = W * sc["pip_scale"], W * sc["pip_scale"] * 9 / 16, W * 0.02
+
+    # Keep PiP compact and tucked cleanly inside the slide boundary
+    pip_scale = min(sc["pip_scale"], 0.18)
+    pw, ph, m = W * pip_scale, W * pip_scale * 9 / 16, 0.0#W * 0.015
     corner = sc["pip_corner"]
     x = m if "left" in corner else W - pw - m
     y = m if "top" in corner else H - ph - m
