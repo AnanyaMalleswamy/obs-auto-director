@@ -24,7 +24,7 @@ flowchart LR
   A -- silent_for() --> D
   D -- SetCurrentProgramScene --> PS
   D -- Start/StopRecord, CreateRecordChapter --> REC
-  D --> L[(sessions/&lt;time&gt;/<br/>events.jsonl, chapters,<br/>thumbs, remuxed MKV)]
+  D --> L[(sessions/<time>/<br/>events.jsonl, chapters,<br/>thumbs, remuxed MKV)]
 ```
 
 The client (`client.py`) runs one reader thread: responses are matched to
@@ -63,6 +63,7 @@ produce multiple chapters. Cost: < 1 ms per frame; the screenshot request (OBS
 renders + PNG-encodes the source) dominates — keep it small (320 px).
 
 Detection latency = up to one `poll_interval` + one more poll for confirmation
+
 + request time ≈ 1–2.5 s at the defaults. Students measure this (ASSIGNMENT).
 
 **Silence (audio.py).** For each meter event take the maximum channel *peak*
@@ -73,34 +74,34 @@ so a mis-named mic never forces BRB.
 
 ## 5. Key decisions
 
-| Decision | Alternatives | Reason |
-|----------|--------------|--------|
-| Own 120-line client instead of `obsws-python` | obsws-python, `obws` (Rust) | Students see the whole protocol (Hello/Identify/auth/requestId). obws is the Rust stretch. |
-| Polling screenshots | OBS filter plugin (C/Rust) that hashes frames | Works with any OBS without plugins; plugin is a stretch with lower latency. |
-| dHash | MSE, SSIM, OCR | Robust to cursor/compression noise, trivial to implement, explainable. |
-| Scenes created by the tool, matched by name | Ask user to build scenes | Reproducible setup; `setup` is idempotent so re-running is safe. |
-| OBS bounds (`OBS_BOUNDS_SCALE_INNER`) for layout | Compute scale from source size | Works before the camera is configured (source size 0). |
-| Chapters in 3 forms + remux | Only native OBS chapters | `CreateRecordChapter` exists only with Hybrid MP4 in OBS ≥ 30.2; the remux works for any container. |
-| Mock server in the package | Require OBS for tests | CI and AI agents can run end-to-end; students can unit-test policy changes. |
+| Decision                                           | Alternatives                                  | Reason                                                                                                 |
+| -------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Own 120-line client instead of `obsws-python`    | obsws-python, `obws` (Rust)                 | Students see the whole protocol (Hello/Identify/auth/requestId). obws is the Rust stretch.             |
+| Polling screenshots                                | OBS filter plugin (C/Rust) that hashes frames | Works with any OBS without plugins; plugin is a stretch with lower latency.                            |
+| dHash                                              | MSE, SSIM, OCR                                | Robust to cursor/compression noise, trivial to implement, explainable.                                 |
+| Scenes created by the tool, matched by name        | Ask user to build scenes                      | Reproducible setup; `setup` is idempotent so re-running is safe.                                     |
+| OBS bounds (`OBS_BOUNDS_SCALE_INNER`) for layout | Compute scale from source size                | Works before the camera is configured (source size 0).                                                 |
+| Chapters in 3 forms + remux                        | Only native OBS chapters                      | `CreateRecordChapter` exists only with Hybrid MP4 in OBS ≥ 30.2; the remux works for any container. |
+| Mock server in the package                         | Require OBS for tests                         | CI and AI agents can run end-to-end; students can unit-test policy changes.                            |
 
 ## 6. Failure handling
 
-| Failure | Behaviour |
-|---------|-----------|
-| OBS not reachable / wrong password | `doctor`/`run` exit 1 with a hint (close code 4009 = auth failed) |
-| Slides source missing | Screenshot request fails → no slide detection, rest keeps working |
-| Mic missing / misnamed | No meter data → never BRB |
-| Connection drops mid-session | Loop ends, `finish()` writes chapters/logs; recording keeps running in OBS |
-| Recording on another machine | Chapters written; remux skipped with a warning; use `obs-director chapters` there |
-| Request unsupported by the server | `try_request` returns None (e.g. `CreateRecordChapter` on old OBS) |
+| Failure                            | Behaviour                                                                           |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| OBS not reachable / wrong password | `doctor`/`run` exit 1 with a hint (close code 4009 = auth failed)               |
+| Slides source missing              | Screenshot request fails → no slide detection, rest keeps working                  |
+| Mic missing / misnamed             | No meter data → never BRB                                                          |
+| Connection drops mid-session       | Loop ends, `finish()` writes chapters/logs; recording keeps running in OBS        |
+| Recording on another machine       | Chapters written; remux skipped with a warning; use `obs-director chapters` there |
+| Request unsupported by the server  | `try_request` returns None (e.g. `CreateRecordChapter` on old OBS)              |
 
 ## 7. Performance budget
 
-| Item | Cost |
-|------|------|
+| Item                            | Cost                                                |
+| ------------------------------- | --------------------------------------------------- |
 | Screenshot 320×180 PNG at 1 Hz | ~2–10 ms OBS render/encode + ~30 kB over localhost |
-| Volume meter events | 20/s × ~300 B = 6 kB/s |
-| Director CPU | < 1 % of a core |
+| Volume meter events             | 20/s × ~300 B = 6 kB/s                             |
+| Director CPU                    | < 1 % of a core                                     |
 
 ## 8. Extension points
 

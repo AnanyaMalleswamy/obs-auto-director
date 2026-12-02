@@ -1,0 +1,18 @@
+# Silence experiment timeline for scripts/silence_log.py --script
+# One step per line: talk|pause|break SECONDS. Lines starting with # are ignored.
+# talk  = speak normally          (should stay on PiP)
+# pause = short thinking pause    (should NOT trigger BRB at the chosen timeout)
+# break = long break, silent      (SHOULD trigger BRB)
+ 
+talk 10
+pause 4
+talk 6
+pause 5
+talk 6
+break 15
+talk 10
+pause 3
+talk 6
+break 20
+talk 8
+ 
