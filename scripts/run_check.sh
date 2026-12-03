@@ -1,4 +1,4 @@
-x#!/usr/bin/env bash
+#!/usr/bin/env bash
 # Run the silence logger with the example timeline.
 #
 # Usage:   scripts/run_check.sh runs/NAME.csv
