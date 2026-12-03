@@ -25,12 +25,12 @@ no screen and no microphone. Works the same with upstream OBS Studio ≥ 28.
  sessions/<time>/ events.jsonl  chapters.txt  thumbs/  recording-chapters.mkv
 ```
 
-| Doc | Content |
-|-----|---------|
-| [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md) | Student brief, milestones, experiments, grading |
-| [docs/DESIGN.md](docs/DESIGN.md) | Architecture, state machine, algorithms, decisions |
-| [docs/INTERFACE.md](docs/INTERFACE.md) | CLI, config file, obs-websocket requests/events used, output files |
-| [AGENTS.md](AGENTS.md) | Exact steps for AI coding agents |
+| Doc                                     | Content                                                            |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md) | Student brief, milestones, experiments, grading                    |
+| [docs/DESIGN.md](docs/DESIGN.md)         | Architecture, state machine, algorithms, decisions                 |
+| [docs/INTERFACE.md](docs/INTERFACE.md)   | CLI, config file, obs-websocket requests/events used, output files |
+| [AGENTS.md](AGENTS.md)                   | Exact steps for AI coding agents                                   |
 
 ## Requirements
 
@@ -79,13 +79,30 @@ sources in the config to use inputs you already have.
 
 ```
 obsdirector/protocol.py    v5 opcodes, subscriptions, auth hash
+
 obsdirector/client.py      minimal synchronous obs-websocket client
+
 obsdirector/scenes.py      idempotent scene/input/transform setup
+
 obsdirector/vision.py      dHash slide-change detector
-obsdirector/audio.py       silence tracker from InputVolumeMeters
+
+obsdirector/audio.py       silence tracker from InputVolumeMeters, with optional sample hook
+
 obsdirector/director.py    state machine, recording, chapters, session log
+
 obsdirector/chapters.py    FFMETADATA / YouTube text / ffmpeg remux
+
 obsdirector/mock_server.py mock OBS (subset of v5) with synthetic slides + mic
+
 obsdirector/cli.py         command line
+
+scripts/silence_log.py     log mic dBFS to CSV, optional scripted timeline (silence experiment)
+
+scripts/silence_sweep.py   replay CSVs over threshold/timeout pairs, pick the best (silence experiment)
+
+scripts/run_check.sh       one-command live silence check (silence experiment)
+
+examples/example_script.txt timeline for the silence test (silence experiment)
+
 tests/                     pytest suite (runs the mock in-process)
 ```

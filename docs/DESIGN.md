@@ -18,7 +18,7 @@ flowchart LR
     PS[Program scene] --> REC[Recording output]
   end
   SS -- PNG 320px, 1 Hz --> V[vision.py<br/>dHash + confirm]
-  VM --> A[audio.py<br/>peak dBFS + hang-over]
+  VM --> A[audio.py<br/>peak dBFS + timeout]
   K[stdin commands] --> D
   V -- slide change --> D[director.py<br/>state machine]
   A -- silent_for() --> D
@@ -66,11 +66,15 @@ Detection latency = up to one `poll_interval` + one more poll for confirmation
 
 + request time ≈ 1–2.5 s at the defaults. Students measure this (ASSIGNMENT).
 
-**Silence (audio.py).** For each meter event take the maximum channel *peak*
-(linear 0..1), convert to dBFS (`20·log10`). Remember the last time the level
-exceeded `silence_db`. `silent_for()` is the time since then — the hang-over is
-the `silence_timeout` itself. Before the first meter arrives, nothing is "silent",
-so a mis-named mic never forces BRB.
+***Silence (audio.py) :***
+
+For each meter event take the maximum channel *peak*(linear 0..1), convert to dBFS (`20·log10`).
+
+Remember the last time the level exceeded `silence_db`. `silent_for()` is the time since then
+
+- the hang-over is the `silence_timeout` itself or to be precise: "*the timeout is the only wait*".
+
+Before the first meter arrives, nothing is "silent", so a mis-named mic never forces BRB.
 
 ## 5. Key decisions
 
