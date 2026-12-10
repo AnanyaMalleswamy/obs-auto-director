@@ -12,6 +12,8 @@ dependencies = ["websockets>=13", "Pillow>=10.1"]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+
+ocr = ["pytesseract>=0.3.10"]
 experiments = [
     "numpy",
     "scikit-image",
