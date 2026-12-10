@@ -54,3 +54,6 @@ output/
 
 # Logs
 *.log
+
+# Generated synthetic dataset frames
+experiments/dataset/frames/
