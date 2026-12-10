@@ -1,0 +1,32 @@
+
+# OBS Auto-Director — portable example configuration
+
+[obs]
+url = "ws://127.0.0.1:4455"
+password = ""
+
+[sources]
+slides = "Director Slides"
+camera = "Director Camera"
+mic = "Director Mic"
+
+[scenes]
+pip_corner = "bottom-right"
+pip_scale = 0.25
+
+[director]
+slide_threshold = 10
+slide_hold = 6.0
+silence_db = -45.0
+silence_timeout = 8.0
+record = true
+embed_chapters = true
+out_dir = "sessions"
+
+[ocr]
+enabled = true
+language = "eng"
+title_crop_ratio = 0.30
+min_confidence = 45
+tesseract_cmd = ""
+screenshot_width = 1280

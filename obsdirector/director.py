@@ -23,6 +23,7 @@ from . import chapters as chap
 from .audio import SilenceTracker
 from .client import OBSClient
 from .config import Config
+from .ocr import OcrSettings, TitleExtractor
 from .vision import SlideChangeDetector, decode_data_uri
 
 log = logging.getLogger("obsdirector.director")
@@ -41,6 +42,8 @@ class Director:
         (self.dir / "thumbs").mkdir(parents=True, exist_ok=True)
         self.events = open(self.dir / "events.jsonl", "w")
         self.detector = SlideChangeDetector(threshold=int(d["slide_threshold"]))
+        self.ocr_cfg = OcrSettings.from_config(cfg.data.get("ocr"))
+        self.ocr = TitleExtractor(self.ocr_cfg) if self.ocr_cfg.enabled else None
         self.silence = SilenceTracker(self.src["mic"], float(d["silence_db"]), clock=clock)
         self.cmds: queue.Queue[tuple[str, str]] = queue.Queue()  #replaced this with a queue of strings instead of tuples
         self.state = self.sc["pip"]
@@ -88,10 +91,27 @@ class Director:
         self.switches += 1
 
     # -- inputs ---------------------------------------------------------------
+    def _screenshot_width(self) -> int:
+        w = int(self.d["screenshot_width"])
+        if self.ocr is not None:  # 320 px is too small to read text; dHash resizes anyway
+            w = max(w, int(self.cfg.data["ocr"].get("screenshot_width", 1280)))
+        return w
+
+    def slide_title(self, img) -> str:
+        """Chapter title for a confirmed slide: OCR heading, else generic 'Slide N'."""
+        generic = f"Slide {self.slide_count}"
+        if self.ocr is None:
+            return generic
+        try:
+            return self.ocr.extract(img) or generic
+        except Exception as e:  # OCR must never interrupt recording
+            log.warning("OCR error, using %r: %s", generic, e)
+            return generic
+
     def check_slides(self) -> None:
         r = self.obs.try_request("GetSourceScreenshot", {
             "sourceName": self.src["slides"], "imageFormat": "png",
-            "imageWidth": int(self.d["screenshot_width"])})
+            "imageWidth": self._screenshot_width()})
         if not r:
             return
         img = decode_data_uri(r["imageData"])
@@ -99,12 +119,13 @@ class Director:
             self.slide_count += 1
             img.save(self.dir / "thumbs" / f"slide_{self.slide_count:03d}.png")
             self.log_event("slide", n=self.slide_count, distance=self.detector.last_distance)
-            self.add_chapter(f"Slide {self.slide_count}")
+            self.add_chapter(self.slide_title(img))
             if self.clock() >= self.manual_until:
                 if self.state == self.sc["slides"]:
                     self.state_since = self.clock()  # another new slide: keep it on screen longer
                 else:
                     self.switch(self.sc["slides"], "slide-change")
+                    
     #replaced _stdin_reader with a version that puts tuples of (command, argument) into the queue instead of just strings
     def _stdin_reader(self) -> None:
         for line in sys.stdin:

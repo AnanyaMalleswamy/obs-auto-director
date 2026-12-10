@@ -9,7 +9,7 @@ $(VENV):
 
 install: $(VENV)        ## create .venv and install obs-director (editable) + test deps
 	$(PY) -m pip install -q --upgrade pip
-	$(PY) -m pip install -q -e ".[test]"
+	$(PY) -m pip install -q -e ".[test,ocr]"
 	@echo "activate with: source $(VENV)/bin/activate"
 
 test: install           ## unit + integration tests (uses the mock OBS)

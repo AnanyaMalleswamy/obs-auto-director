@@ -49,6 +49,15 @@ DEFAULTS: dict[str, Any] = {
         "embed_chapters": True,    # remux recording with chapters on exit (needs ffmpeg)
         "out_dir": "sessions",
     },
+    "ocr": {                       # optional: use the slide heading as chapter title (needs Tesseract)
+        "enabled": False,
+        "language": "eng",
+        "title_crop_ratio": 0.30,  # top fraction of the slide searched for the heading
+        "min_confidence": 45,      # Tesseract word confidence 0..100
+        "tesseract_cmd": "",       # explicit path to the tesseract executable; "" = from PATH
+        "screenshot_width": 1280,  # px; screenshots are taken at least this wide while OCR is on
+    },
+
 }
 
 
