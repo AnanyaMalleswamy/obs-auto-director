@@ -12,6 +12,11 @@ dependencies = ["websockets>=13", "Pillow>=10.1"]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+experiments = [
+    "numpy",
+    "scikit-image",
+    "matplotlib"
+]
 
 [project.scripts]
 obs-director = "obsdirector.cli:main"
