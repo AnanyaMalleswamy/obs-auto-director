@@ -1,3 +1,4 @@
+
 """obs-director command line."""
 from __future__ import annotations
 
@@ -17,8 +18,11 @@ from .protocol import Sub
 
 def _client(cfg: Config, args, meters: bool = False) -> OBSClient:
     subs = Sub.ALL | (Sub.INPUT_VOLUME_METERS if meters else 0)
-    return OBSClient(args.url or cfg["obs"]["url"], args.password if args.password is not None else cfg["obs"]["password"],
-                     subscriptions=subs).connect()
+    return OBSClient(
+        args.url or cfg["obs"]["url"],
+        args.password if args.password is not None else cfg["obs"]["password"],
+        subscriptions=subs,
+    )
 
 
 def _cfg(args) -> Config:

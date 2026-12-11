@@ -1,3 +1,4 @@
+
 """A small synchronous obs-websocket v5 client.
 
 Written from scratch (instead of using obsws-python) so students can read the
@@ -35,6 +36,7 @@ class OBSClient:
     def __init__(self, url: str = "ws://127.0.0.1:4455", password: str = "",
                  subscriptions: int = 0x7FF, timeout: float = 10.0):
         self.url, self.password, self.subscriptions, self.timeout = url, password, subscriptions, timeout
+        self._cm = None
         self._ws = None
         self._pending: dict[str, queue.Queue] = {}
         self._handlers: dict[str, list[Callable[[dict], None]]] = {}
@@ -45,12 +47,23 @@ class OBSClient:
 
     # -- connection -------------------------------------------------------
     def connect(self) -> "OBSClient":
+        if self._ws is not None and not self.closed.is_set():
+            return self
+
+        self.closed.clear()
+
         # enter the context manager explicitly: works on websockets 13..17+
         self._cm = connect(self.url, open_timeout=self.timeout, max_size=64 * 1024 * 1024)
         self._ws = self._cm.__enter__()
-        op, d = parse(self._ws.recv(timeout=self.timeout))
-        if op != Op.HELLO:
-            raise RuntimeError(f"expected Hello, got op {op}")
+
+        try:
+            op, d = parse(self._ws.recv(timeout=self.timeout))
+            if op != Op.HELLO:
+                raise RuntimeError(f"expected Hello, got op {op}")
+        except Exception:
+            self.close()
+            raise
+
         self.hello = d
         ident: dict[str, Any] = {"rpcVersion": RPC_VERSION, "eventSubscriptions": self.subscriptions}
         if "authentication" in d:
@@ -72,12 +85,20 @@ class OBSClient:
         return self
 
     def close(self) -> None:
-        if self._ws is not None:
+        self.closed.set()
+        cm, ws = self._cm, self._ws
+        self._cm = None
+        self._ws = None
+        if cm is not None:
             try:
-                self._ws.close()
+                cm.__exit__(None, None, None)
             except Exception:
                 pass
-        self.closed.set()
+        elif ws is not None:
+            try:
+                ws.close()
+            except Exception:
+                pass
 
     def __enter__(self) -> "OBSClient":
         return self.connect()
