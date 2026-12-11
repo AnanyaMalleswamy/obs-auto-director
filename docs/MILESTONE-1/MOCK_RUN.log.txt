@@ -1,0 +1,578 @@
+﻿============================================================================
+MOCK SESSION LOG
+============================================================================
+Protocol Version : obs-websocket v5.5.0 (RPC Version 1)
+Transport        : RFC 6455 WebSocket (JSON: {"op": <int>, "d": {...}})
+Target Server    : ws://127.0.0.1:4455 (Mock OBS Server)
+Test Case        : Handshake, Auth, RPC Requests/Responses & Events (`mock`)
+============================================================================
+
+# [RFC 6455 WEBSOCKET HANDSHAKE | HTTP/1.1 Upgrade]
+# Client sends an HTTP/1.1 Upgrade request with a 16-byte Sec-WebSocket-Key.
+# Server replies with HTTP 101 Switching Protocols to open the WebSocket.
+19:46:16 websockets.client DEBUG = connection is CONNECTING
+19:46:16 websockets.client DEBUG > GET / HTTP/1.1
+19:46:16 websockets.client DEBUG > Host: 127.0.0.1:4455
+19:46:16 websockets.client DEBUG > Upgrade: websocket
+19:46:16 websockets.client DEBUG > Connection: Upgrade
+19:46:16 websockets.client DEBUG > Sec-WebSocket-Key: mJPZTTlBzom32aLrDIWN3A==
+19:46:16 websockets.client DEBUG > Sec-WebSocket-Version: 13
+19:46:16 websockets.client DEBUG > Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+19:46:16 websockets.client DEBUG > User-Agent: Python/3.13 websockets/17.4
+19:46:16 websockets.client DEBUG < HTTP/1.1 101 Switching Protocols
+19:46:16 websockets.client DEBUG < Date: Sat, 05 Dec 2026 14:16:16 GMT
+19:46:16 websockets.client DEBUG < Upgrade: websocket
+19:46:16 websockets.client DEBUG < Connection: Upgrade
+19:46:16 websockets.client DEBUG < Sec-WebSocket-Accept: wJvqhv588hC8Kggkiu4AIO4qtdE=
+19:46:16 websockets.client DEBUG < Sec-WebSocket-Extensions: permessage-deflate; server_max_window_bits=12; 
+client_max_window_bits=12
+19:46:16 websockets.client DEBUG < Server: Python/3.13 websockets/17.4
+19:46:16 websockets.client DEBUG = connection is OPEN
+
+# [1. HELLO MESSAGE | WebSocketOpCode.Hello (op: 0) | Server -> Client]
+# Sent immediately by OBS on connect. Payload (`d`) includes:
+#   - `obsWebSocketVersion`: "5.5.0" and `rpcVersion`: 1
+#   - `authentication`: `salt` (blocks rainbow tables) + `challenge` (nonce)
+19:46:16 websockets.client DEBUG < TEXT '{"op": 0, "d": {"obsWebSocketVersion": "5.5.0",...fC5TAJITIISMdY6wgma"}}}' 
+[178 bytes]
+
+# [2. IDENTIFY MESSAGE | WebSocketOpCode.Identify (op: 1) | Client -> Server]
+# Client proves password knowledge without sending plaintext:
+#   - `rpcVersion`: 1
+#   - `authentication`: b64(sha256(b64(sha256(password + salt)) + challenge))
+#   - `eventSubscriptions`: 0x7FF (setup) or 67583 = 0x7FF | 1<<16 (run)
+19:46:16 websockets.client DEBUG > TEXT '{"op": 1, "d": {"rpcVersion": 1, "eventSubscrip...eq1GRMOvQB0j6ronjkw="}}' 
+[128 bytes]
+
+# [3. IDENTIFIED MESSAGE | WebSocketOpCode.Identified (op: 2) | Server -> Client]
+# Server verifies auth digest and confirms `negotiatedRpcVersion: 1`.
+19:46:16 websockets.client DEBUG < TEXT '{"op": 2, "d": {"negotiatedRpcVersion": 1}}' [43 bytes]
+19:46:16 obsdirector.client INFO connected to ws://127.0.0.1:4455 (obs-websocket 5.5.0, rpc 1)
+
+# [4. REQUEST | WebSocketOpCode.Request (op: 6) | Client -> Server]
+# GetVideoSettings: RPC call with UUID `requestId` for reply matching.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetVideoSetting...4e37805289650eb28d19"}}' 
+[100 bytes]
+
+# [5. RESPONSE | WebSocketOpCode.RequestResponse (op: 7) | Server -> Client]
+# Echoes `requestId`, sets `requestStatus` (`code: 100`), returns FPS/size.
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetVideoSetting... "fpsDenominator": 1}}}' 
+[289 bytes]
+
+# [REQUEST (op: 6) | CreateScene]
+# Creates the 4 director scenes ('Director: Slides', 'Camera', 'PiP', 'BRB').
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateScene", "...: "Director: Slides"}}}' 
+[145 bytes]
+
+# [6. EVENT | WebSocketOpCode.Event (op: 5) | Server -> Client]
+# SceneCreated: asynchronous server broadcast when a new scene is created.
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "SceneCreated", "e...s", "isGroup": false}}}' 
+[129 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateScene", "...b-992b-a8d2a41de2af"}}}' 
+[214 bytes]
+19:46:16 obsdirector.scenes INFO created scene 'Director: Slides'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateScene", "...: "Director: Camera"}}}' 
+[145 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "SceneCreated", "e...a", "isGroup": false}}}' 
+[129 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateScene", "...0-a0ce-a8d0602c9d0a"}}}' 
+[214 bytes]
+19:46:16 obsdirector.scenes INFO created scene 'Director: Camera'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateScene", "...me": "Director: PiP"}}}' 
+[142 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "SceneCreated", "e...P", "isGroup": false}}}' 
+[126 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateScene", "...5-9fd7-cbd4fe13b213"}}}' 
+[214 bytes]
+19:46:16 obsdirector.scenes INFO created scene 'Director: PiP'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateScene", "...me": "Director: BRB"}}}' 
+[142 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "SceneCreated", "e...B", "isGroup": false}}}' 
+[126 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateScene", "...9-834d-668355986c82"}}}' 
+[214 bytes]
+19:46:16 obsdirector.scenes INFO created scene 'Director: BRB'
+
+# [EVENT (op: 5) | Server -> Client | InputVolumeMeters (~20 Hz Stream)]
+# Pushed every ~50 ms with linear peaks (`inputLevelsMul`), converted to
+# dBFS via `20 * log10(peak)` by `audio.py` to track speech vs. silence.
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5577352773828985]]}]}}}' 
+[300 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...": "Director Slides"}}}' 
+[181 bytes]
+
+# [REQUEST (op: 6) -> RESPONSE (op: 7, code 600) | Idempotency Check]
+# GetSceneItemId returns code 600 (ResourceNotFound) -> triggers creation.
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...41c0a81384f414d91ccc"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...Data": {"inputs": []}}}' 
+[176 bytes]
+
+# [REQUEST (op: 6) -> RESPONSE (op: 7) | CreateInput & Transform]
+# Creates capture/text/audio source (`sceneItemId`) and sets bounds.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateInput", "...neItemEnabled": true}}}' 
+[256 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateInput", "...c", "sceneItemId": 1}}}' 
+[232 bytes]
+19:46:16 obsdirector.scenes INFO created input 'Director Slides' (monitor_capture) in 'Director: Slides'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...undsHeight": 1080.0}}}}' 
+[354 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "SetSceneItemTra...": true, "code": 100}}}' 
+[153 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...": "Director Camera"}}}' 
+[181 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...40f2a63f56910a3f40cb"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...ab45-ceee5af27edc"}]}}}' 
+[293 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateInput", "...neItemEnabled": true}}}' 
+[252 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateInput", "...6", "sceneItemId": 2}}}' 
+[232 bytes]
+19:46:16 obsdirector.scenes INFO created input 'Director Camera' (dshow_input) in 'Director: Camera'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...undsHeight": 1080.0}}}}' 
+[354 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "SetSceneItemTra...": true, "code": 100}}}' 
+[153 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...": "Director Slides"}}}' 
+[178 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4c86abb16b4ec072a859"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...b25e-d4d6373c9bb6"}]}}}' 
+[408 bytes]
+
+# [REQUEST (op: 6) -> RESPONSE (op: 7) | CreateSceneItem]
+# Attaches an existing global input into a second scene (e.g., PiP).
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...": "Director Slides"}}}' 
+[179 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateSceneItem...": {"sceneItemId": 3}}}' 
+[183 bytes]
+19:46:16 obsdirector.scenes INFO added existing input 'Director Slides' to 'Director: PiP'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...undsHeight": 1080.0}}}}' 
+[351 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "SetSceneItemTra...": true, "code": 100}}}' 
+[153 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...": "Director Camera"}}}' 
+[178 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4ea5b3f9e5a0e49cbe6f"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...b25e-d4d6373c9bb6"}]}}}' 
+[408 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...": "Director Camera"}}}' 
+[179 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateSceneItem...": {"sceneItemId": 4}}}' 
+[183 bytes]
+19:46:16 obsdirector.scenes INFO added existing input 'Director Camera' to 'Director: PiP'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...oundsHeight": 270.0}}}}' 
+[358 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "SetSceneItemTra...": true, "code": 100}}}' 
+[153 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"... "Director BRB Text"}}}' 
+[180 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4b068ab4b11a7b0913ea"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...b25e-d4d6373c9bb6"}]}}}' 
+[408 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateInput", "...neItemEnabled": true}}}' 
+[339 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateInput", "...4", "sceneItemId": 5}}}' 
+[232 bytes]
+19:46:16 obsdirector.scenes INFO created input 'Director BRB Text' (text_gdiplus_v3) in 'Director: BRB'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...oundsHeight": 324.0}}}}' 
+[358 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "SetSceneItemTra...": true, "code": 100}}}' 
+[153 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...ame": "Director Mic"}}}' 
+[178 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...45bd88165c35c6674dec"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...bf21-233d7701b2a4"}]}}}' 
+[529 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateInput", "...neItemEnabled": true}}}' 
+[258 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateInput", "...3", "sceneItemId": 6}}}' 
+[232 bytes]
+19:46:16 obsdirector.scenes INFO created input 'Director Mic' (wasapi_input_capture) in 'Director: Slides'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...ame": "Director Mic"}}}' 
+[178 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4c0eb07b2ef40a02b893"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...ab68-e0cca6a098d3"}]}}}' 
+[650 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...ame": "Director Mic"}}}' 
+[179 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateSceneItem...": {"sceneItemId": 7}}}' 
+[183 bytes]
+19:46:16 obsdirector.scenes INFO added existing input 'Director Mic' to 'Director: Camera'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...ame": "Director Mic"}}}' 
+[175 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...468093b53303449c6f00"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...ab68-e0cca6a098d3"}]}}}' 
+[650 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...ame": "Director Mic"}}}' 
+[176 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateSceneItem...": {"sceneItemId": 8}}}' 
+[183 bytes]
+19:46:16 obsdirector.scenes INFO added existing input 'Director Mic' to 'Director: PiP'
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...ame": "Director Mic"}}}' 
+[175 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSceneItemId"...scene by that name."}}}' 
+[224 bytes]
+19:46:16 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...46a2ada40714893ac070"}}' 
+[96 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetInputList", ...ab68-e0cca6a098d3"}]}}}' 
+[650 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...ame": "Director Mic"}}}' 
+[176 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "CreateSceneItem...": {"sceneItemId": 9}}}' 
+[183 bytes]
+19:46:16 obsdirector.scenes INFO added existing input 'Director Mic' to 'Director: BRB'
+
+# [REQUEST (op: 6) -> EVENT (op: 5) -> RESPONSE (op: 7) | Scene Switch]
+# SetCurrentProgramScene emits `CurrentProgramSceneChanged` (`op: 5`).
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetCurrentProgr...me": "Director: PiP"}}}' 
+[153 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "CurrentProgramSce...me": "Director: PiP"}}}' 
+[122 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "SetCurrentProgr...": true, "code": 100}}}' 
+[154 bytes]
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetCurrentProgr...me": "Director: PiP"}}}' 
+[153 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "SetCurrentProgr...": true, "code": 100}}}' 
+[154 bytes]
+19:46:16 obsdirector.director INFO start    scene=Director: PiP record=False
+19:46:16 obsdirector.director INFO chapter  title=Start
+commands: s=slides c=camera p=pip b=brb a=auto m=mark q=quit (then Enter)
+
+# [REQUEST (op: 6) -> RESPONSE (op: 7) | GetSourceScreenshot (1 Hz Poll)]
+# Fetches 320px Base64 PNG of 'Director Slides' for 64-bit dHash comparison.
+19:46:16 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3721360222284874]]}]}}}' 
+[298 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSourceScreen...QAAAABJRU5ErkJggg=="}}}' 
+[10988 bytes]
+19:46:16 PIL.PngImagePlugin DEBUG STREAM b'IHDR' 16 13
+19:46:16 PIL.PngImagePlugin DEBUG STREAM b'IDAT' 41 8026
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9145595101387046]]}]}}}' 
+[298 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...0782342160600815]]}]}}}' 
+[298 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2864948438163014]]}]}}}' 
+[298 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9224785920002155]]}]}}}' 
+[300 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3216198086105456]]}]}}}' 
+[298 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3192995577335305]]}]}}}' 
+[296 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...8041963623287399]]}]}}}' 
+[302 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4370227129218393]]}]}}}' 
+[294 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1338101953160969]]}]}}}' 
+[300 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9603293149537999]]}]}}}' 
+[300 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2132694852527433]]}]}}}' 
+[300 bytes]
+19:46:16 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...6108162855807516]]}]}}}' 
+[298 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3387315663982886]]}]}}}' 
+[296 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2019849489336244]]}]}}}' 
+[298 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters....060388068545173]]}]}}}' 
+[290 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3486865662406443]]}]}}}' 
+[298 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2322949866340489]]}]}}}' 
+[296 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5091560611413863]]}]}}}' 
+[300 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3250345057081379]]}]}}}' 
+[300 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2603930977058808]]}]}}}' 
+[296 bytes]
+19:46:17 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSourceScreen...l4AAAAASUVORK5CYII="}}}' 
+[14648 bytes]
+19:46:17 PIL.PngImagePlugin DEBUG STREAM b'IHDR' 16 13
+19:46:17 PIL.PngImagePlugin DEBUG STREAM b'IDAT' 41 10772
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5103837003147177]]}]}}}' 
+[300 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...6039941783375622]]}]}}}' 
+[300 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2549229738956249]]}]}}}' 
+[296 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3839281413842534]]}]}}}' 
+[294 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3520863998791975]]}]}}}' 
+[296 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3818215731207343]]}]}}}' 
+[292 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1534089582646887]]}]}}}' 
+[298 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...8904622345837351]]}]}}}' 
+[302 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...8560362275444695]]}]}}}' 
+[300 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4221690897035747]]}]}}}' 
+[296 bytes]
+19:46:17 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2608399271448565]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4962815948667826]]}]}}}' 
+[294 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...7004179923577575]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4137870180670067]]}]}}}' 
+[294 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters....372261390838808]]}]}}}' 
+[290 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3042702342196999]]}]}}}' 
+[296 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5136319728017155]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5104203529505152]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1347624753333465]]}]}}}' 
+[296 bytes]
+19:46:18 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1253470467365485]]}]}}}' 
+[296 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSourceScreen...fxIAAAAAElFTkSuQmCC"}}}' 
+[14728 bytes]
+19:46:18 PIL.PngImagePlugin DEBUG STREAM b'IHDR' 16 13
+19:46:18 PIL.PngImagePlugin DEBUG STREAM b'IDAT' 41 10833
+
+# [SLIDE CHANGE -> AUTOMATED SCENE SWITCH]
+# dHash distance = 27 (>= 10) for 2 polls -> logs chapter `Slide 1` and
+# switches program scene from `Director: PiP` to `Director: Slides`.
+19:46:18 obsdirector.director INFO slide    n=1 distance=27
+19:46:18 obsdirector.director INFO chapter  title=Slide 1
+19:46:18 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetCurrentProgr...: "Director: Slides"}}}' 
+[156 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "CurrentProgramSce...: "Director: Slides"}}}' 
+[125 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "SetCurrentProgr...": true, "code": 100}}}' 
+[154 bytes]
+19:46:18 obsdirector.director INFO switch   scene=Director: Slides reason=slide-change previous=Director: PiP
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3697468832184301]]}]}}}' 
+[296 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4167754442310894]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2053276589755244]]}]}}}' 
+[298 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2560870525559405]]}]}}}' 
+[296 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1149638572508137]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3241402751235874]]}]}}}' 
+[296 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5998874879179393]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5626492293197747]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2432062884816827]]}]}}}' 
+[300 bytes]
+19:46:18 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2085484740513154]]}]}}}' 
+[300 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...0837022782081317]]}]}}}' 
+[298 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9399708372727055]]}]}}}' 
+[300 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters....168230893605897]]}]}}}' 
+[292 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9292438065730555]]}]}}}' 
+[300 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4905652303061958]]}]}}}' 
+[296 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4248454167075958]]}]}}}' 
+[296 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5120458176843864]]}]}}}' 
+[300 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2855125200546302]]}]}}}' 
+[296 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...0994613803625578]]}]}}}' 
+[300 bytes]
+19:46:19 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSourceScreen...gAAAABJRU5ErkJggg=="}}}' 
+[14780 bytes]
+19:46:19 PIL.PngImagePlugin DEBUG STREAM b'IHDR' 16 13
+19:46:19 PIL.PngImagePlugin DEBUG STREAM b'IDAT' 41 10870
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1142597324751486]]}]}}}' 
+[298 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9566885210476386]]}]}}}' 
+[298 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2322754601524347]]}]}}}' 
+[300 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9353279551344453]]}]}}}' 
+[300 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5448533139984758]]}]}}}' 
+[298 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4226741865134335]]}]}}}' 
+[294 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...8447293283385668]]}]}}}' 
+[302 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...6769096166961667]]}]}}}' 
+[300 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...6842870367142975]]}]}}}' 
+[298 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3211884297573872]]}]}}}' 
+[296 bytes]
+19:46:19 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9734618844660445]]}]}}}' 
+[298 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters....285265884482905]]}]}}}' 
+[290 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2521404096543469]]}]}}}' 
+[296 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3032303543505546]]}]}}}' 
+[296 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5863770219868633]]}]}}}' 
+[300 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1621732341825653]]}]}}}' 
+[294 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters....446039005030762]]}]}}}' 
+[290 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4503972698185183]]}]}}}' 
+[296 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4869593643588615]]}]}}}' 
+[296 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...0906217078645262]]}]}}}' 
+[300 bytes]
+19:46:20 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSourceScreen...2sAAAAASUVORK5CYII="}}}' 
+[14724 bytes]
+19:46:20 PIL.PngImagePlugin DEBUG STREAM b'IHDR' 16 13
+19:46:20 PIL.PngImagePlugin DEBUG STREAM b'IDAT' 41 10829
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2206427953620212]]}]}}}' 
+[296 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...0660523045474656]]}]}}}' 
+[300 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2032019693949394]]}]}}}' 
+[296 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4951123483443959]]}]}}}' 
+[294 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2069484598042834]]}]}}}' 
+[296 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...8556350159487407]]}]}}}' 
+[298 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5236870797747468]]}]}}}' 
+[300 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4264580825227784]]}]}}}' 
+[296 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...6389967579372362]]}]}}}' 
+[300 bytes]
+19:46:20 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3883498743263833]]}]}}}' 
+[294 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5296367610390174]]}]}}}' 
+[300 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2369489283845626]]}]}}}' 
+[300 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...7481000374656828]]}]}}}' 
+[302 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4220674348330134]]}]}}}' 
+[296 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3265518587289003]]}]}}}' 
+[294 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3860614282226972]]}]}}}' 
+[298 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...7897076968723445]]}]}}}' 
+[302 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1698984652223614]]}]}}}' 
+[296 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4349988617940784]]}]}}}' 
+[300 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...8979147667898616]]}]}}}' 
+[298 bytes]
+19:46:21 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 7, "d": {"requestType": "GetSourceScreen...Qm9AAAAAElFTkSuQmCC"}}}' 
+[14728 bytes]
+19:46:21 PIL.PngImagePlugin DEBUG STREAM b'IHDR' 16 13
+19:46:21 PIL.PngImagePlugin DEBUG STREAM b'IDAT' 41 10833
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...8791392632454675]]}]}}}' 
+[302 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3252451942900375]]}]}}}' 
+[296 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...6912089182074683]]}]}}}' 
+[300 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...9789196403865377]]}]}}}' 
+[298 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...1937738715659164]]}]}}}' 
+[296 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...7871171608019916]]}]}}}' 
+[300 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3192288924112463]]}]}}}' 
+[296 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3905129625921915]]}]}}}' 
+[292 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...3183129197504195]]}]}}}' 
+[294 bytes]
+19:46:21 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters....339808909453311]]}]}}}' 
+[292 bytes]
+19:46:22 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2946174000130798]]}]}}}' 
+[296 bytes]
+19:46:22 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2468236041596692]]}]}}}' 
+[300 bytes]
+19:46:22 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...7844508052288342]]}]}}}' 
+[300 bytes]
+19:46:22 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...5002457388502906]]}]}}}' 
+[300 bytes]
+19:46:22 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...4528131783084974]]}]}}}' 
+[300 bytes]
+19:46:22 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2126463983975827]]}]}}}' 
+[296 bytes]
+19:46:22 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2036279543136359]]}]}}}' 
+[296 bytes]
+19:46:22 websockets.client DEBUG < TEXT '{"op": 5, "d": {"eventType": "InputVolumeMeters...2057575758276629]]}]}}}' 
+[292 bytes]
+
+# [CLEAN SHUTDOWN | RFC 6455 Close Handshake]
+# After `--duration 6`, client sends Close 1000 (OK) and closes cleanly.
+19:46:22 obsdirector.director INFO stop     recording=None duration=6.055
+19:46:22 websockets.client DEBUG > CLOSE 1000 (OK) [2 bytes]
+19:46:22 websockets.client DEBUG = connection is CLOSING
+19:46:22 websockets.client DEBUG < CLOSE 1000 (OK) [2 bytes]
+19:46:22 websockets.client DEBUG > EOF
+19:46:22 websockets.client DEBUG = connection is CLOSED
+============================================================================

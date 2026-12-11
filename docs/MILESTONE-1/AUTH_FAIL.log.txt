@@ -1,0 +1,62 @@
+﻿============================================================================
+AUTHENTICATION FAILURE TRACE (4009)
+============================================================================
+Protocol Version : obs-websocket v5.7.6 (RPC Version 1)
+Transport        : RFC 6455 WebSocket (JSON: {"op": <int>, "d": {...}})
+Target Server    : ws://127.0.0.1:4455 (OBS Studio)
+Test Case        : Invalid Password
+============================================================================
+
+# [RFC 6455 WEBSOCKET HANDSHAKE | HTTP/1.1 Upgrade]
+# Client sends an HTTP/1.1 Upgrade request with a single Sec-WebSocket-Key.
+# Server replies with HTTP 101 Switching Protocols to open the WebSocket.
+18:30:43 websockets.client DEBUG = connection is CONNECTING
+ 
+18:30:43 websockets.client DEBUG > GET / HTTP/1.1
+18:30:43 websockets.client DEBUG > Host: 127.0.0.1:4455
+18:30:43 websockets.client DEBUG > Upgrade: websocket
+18:30:43 websockets.client DEBUG > Connection: Upgrade
+18:30:43 websockets.client DEBUG > Sec-WebSocket-Key: 8vvNGFit4Y/vukOS1ryWNw==
+18:30:43 websockets.client DEBUG > Sec-WebSocket-Version: 13
+18:30:43 websockets.client DEBUG > Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+18:30:43 websockets.client DEBUG > User-Agent: Python/3.13 websockets/17.4
+18:30:43 websockets.client DEBUG < HTTP/1.1 101 Switching Protocols
+18:30:43 websockets.client DEBUG < Connection: Upgrade
+18:30:43 websockets.client DEBUG < Sec-WebSocket-Accept: batyUrBvv42b7NAqnpGdCq/1xyU=
+18:30:43 websockets.client DEBUG < Server: WebSocket++/0.8.2
+18:30:43 websockets.client DEBUG < Upgrade: websocket
+18:30:43 websockets.client DEBUG = connection is OPEN
+
+# [1. HELLO MESSAGE | WebSocketOpCode.Hello (op: 0) | Server -> Client]
+# Sent immediately by OBS on connect. Payload (`d`) includes:
+#   - `obsWebSocketVersion`: "5.7.6" and `rpcVersion`: 1
+#   - `authentication`: `salt` + `challenge` nonce for SHA-256 auth
+18:30:43 websockets.client DEBUG < TEXT '{"d":{"authentication":{"challenge":"J+kN3PwjcI..."rpcVersion":1},"op":0}' 
+[219 bytes]
+
+# [2. IDENTIFY MESSAGE | WebSocketOpCode.Identify (op: 1) | Client -> Server]
+# Client computes `b64(sha256(b64(sha256("wrong" + salt)) + challenge))`
+# and submits the authentication digest without sending plaintext password.
+18:30:43 websockets.client DEBUG > TEXT '{"op": 1, "d": {"rpcVersion": 1, "eventSubscrip...ayRLDCKOn6RKAossDzs="}}' 
+[127 bytes]
+
+# [3. AUTHENTICATION REJECTED | WebSocket Close Code 4009 | Server -> Client]
+# Server rejects the invalid SHA-256 digest with protocol-specific close code
+# 4009 (`Authentication failed`) instead of sending `Identified` (`op: 2`).
+18:30:43 websockets.client DEBUG < CLOSE 4009 (private use) Authentication failed. [24 bytes]
+
+# [4. CLEAN RFC 6455 CLOSE HANDSHAKE | Client -> Server]
+# Client echoes the 4009 Close frame, sends EOF, and transitions to CLOSED
+# with zero leaked sockets or dangling background threads.
+18:30:43 websockets.client DEBUG > CLOSE 4009 (private use) Authentication failed. [24 bytes]
+18:30:43 websockets.client DEBUG = connection is CLOSING
+18:30:43 websockets.client DEBUG > EOF
+18:30:43 websockets.client DEBUG = connection is CLOSED
+obs-director 0.1.0, python 3.13.12 
+
+# [5. GRACEFUL CLI ERROR REPORTING]
+# `OBSClient.connect()` catches the 4009 close, ensures socket teardown via
+# `self.close()`, and surfaces a clear diagnostic message to the user.
+[FAIL] cannot talk to OBS at ws://127.0.0.1:4455: identify failed (wrong password?): received 4009 (private use) Authentication failed.; then sent 4009 (private use) Authentication failed.
+       Is OBS (or `obs-director mock`) running with Tools > WebSocket Server Settings > Enable?
+============================================================================

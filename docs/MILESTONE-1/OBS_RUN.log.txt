@@ -1,0 +1,621 @@
+﻿============================================================================
+SESSION TRACE
+============================================================================
+Protocol Version : obs-websocket v5.7.6 (RPC Version 1)
+Application      : OBS Studio 33.0.3 (Windows)
+Transport        : RFC 6455 WebSocket (JSON: {"op": <int>, "d": {...}})
+Target Server    : ws://127.0.0.1:4455 (OBS Studio)
+Test Case        : Handshake, Auth, RPC Requests/Responses & Events
+============================================================================
+
+# [RFC 6455 WEBSOCKET HANDSHAKE | HTTP/1.1 Upgrade]
+# Client sends an HTTP/1.1 Upgrade request with a single Sec-WebSocket-Key.
+# Server replies with HTTP 101 Switching Protocols to open the WebSocket.
+19:10:52 websockets.client DEBUG = connection is CONNECTING
+19:10:52 websockets.client DEBUG > GET / HTTP/1.1
+19:10:52 websockets.client DEBUG > Host: 127.0.0.1:4455
+19:10:52 websockets.client DEBUG > Upgrade: websocket
+19:10:52 websockets.client DEBUG > Connection: Upgrade
+19:10:52 websockets.client DEBUG > Sec-WebSocket-Key: /WOWtiPsqHeuwATfuq+BXQ==
+19:10:52 websockets.client DEBUG > Sec-WebSocket-Version: 13
+19:10:52 websockets.client DEBUG > Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits
+19:10:52 websockets.client DEBUG > User-Agent: Python/3.13 websockets/17.4
+19:10:52 websockets.client DEBUG < HTTP/1.1 101 Switching Protocols
+19:10:52 websockets.client DEBUG < Connection: Upgrade
+19:10:52 websockets.client DEBUG < Sec-WebSocket-Accept: eInZt5ylBRGYWsNhCzU8BPzC6ww=
+19:10:52 websockets.client DEBUG < Server: WebSocket++/0.8.2
+19:10:52 websockets.client DEBUG < Upgrade: websocket
+19:10:52 websockets.client DEBUG = connection is OPEN
+
+# [1. HELLO MESSAGE | WebSocketOpCode.Hello (op: 0) | Server -> Client]
+# Sent immediately by OBS on connect with `rpcVersion: 1`, `salt`, and `challenge`.
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"authentication":{"challenge":"g6byIyUhgB..."rpcVersion":1},"op":0}' 
+[219 bytes]
+
+# [2. IDENTIFY MESSAGE | WebSocketOpCode.Identify (op: 1) | Client -> Server]
+# Client submits SHA-256 auth digest + `eventSubscriptions` bitmask.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 1, "d": {"rpcVersion": 1, "eventSubscrip...ZxQGbllMqAmQciHxTWg="}}' 
+[128 bytes]
+
+# [3. IDENTIFIED MESSAGE | WebSocketOpCode.Identified (op: 2) | Server -> Client]
+# Server verifies credentials and confirms `negotiatedRpcVersion: 1`.
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"negotiatedRpcVersion":1},"op":2}' [39 bytes]
+19:10:52 obsdirector.client INFO connected to ws://127.0.0.1:4455 (obs-websocket 5.7.6, rpc 1)
+
+# [4. REQUEST -> RESPONSE | GetVideoSettings (op: 6 <-> op: 7)]
+# Queries OBS base/output canvas resolution and FPS using UUID `requestId`.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetVideoSetting...44048dc0fa3840e67d95"}}' 
+[100 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"65a24e167edb44048dc0fa3840e6...utWidth":1920}},"op":7}' 
+[265 bytes]
+
+# [5. SCENE CREATION & EVENTS | CreateScene (op: 6) -> SceneCreated (op: 5)]
+# Creates the 4 director scenes (`Slides`, `Camera`, `PiP`, `BRB`); OBS
+# broadcasts `SceneCreated` and `SceneListChanged` events (`op: 5`).
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateScene", "...: "Director: Slides"}}}' 
+[145 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"isGroup":false,"sceneName":..."SceneCreated"},"op":5}' 
+[169 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"0e2a40d6bd714de899c4e3decb1c...6252b1110f0d"}},"op":7}' 
+[200 bytes]
+19:10:52 obsdirector.scenes INFO created scene 'Director: Slides'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateScene", "...: "Director: Camera"}}}' 
+[145 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"isGroup":false,"sceneName":..."SceneCreated"},"op":5}' 
+[169 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"scenes":[{"sceneIndex":0,"s...neListChanged"},"op":5}' 
+[273 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"isGroup":false,"sceneName":..."SceneCreated"},"op":5}' 
+[169 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"scenes":[{"sceneIndex":0,"s...neListChanged"},"op":5}' 
+[372 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"9f0e7bbc2ba04975b42d98241693...f190177d6e26"}},"op":7}' 
+[200 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"isGroup":false,"sceneName":..."SceneCreated"},"op":5}' 
+[169 bytes]
+19:10:52 obsdirector.scenes INFO created scene 'Director: Camera'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateScene", "...me": "Director: PiP"}}}' 
+[142 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"isGroup":false,"sceneName":..."SceneCreated"},"op":5}' 
+[166 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"scenes":[{"sceneIndex":0,"s...neListChanged"},"op":5}' 
+[468 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"8c594e92840b4e419f7ccecf400a...bedb6eb0b88e"}},"op":7}' 
+[200 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"isGroup":false,"sceneName":..."SceneCreated"},"op":5}' 
+[166 bytes]
+19:10:52 obsdirector.scenes INFO created scene 'Director: PiP'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateScene", "...me": "Director: BRB"}}}' 
+[142 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"isGroup":false,"sceneName":..."SceneCreated"},"op":5}' 
+[166 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"scenes":[{"sceneIndex":0,"s...neListChanged"},"op":5}' 
+[564 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"isGroup":false,"sceneName":..."SceneCreated"},"op":5}' 
+[166 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"da59db61258f4f68a2b9aed5120a...13430337a1e7"}},"op":7}' 
+[200 bytes]
+19:10:52 obsdirector.scenes INFO created scene 'Director: BRB'
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[426 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[421 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...": "Director Slides"}}}' 
+[181 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"c218f7d3e72b476fb8c6257b2a91...etSceneItemId"},"op":7}' 
+[221 bytes]
+
+# [6. IDEMPOTENCY CHECK & INPUT CREATION | Code 600 -> CreateInput]
+# `GetSceneItemId` returns code 600 (NotFound) -> triggers `CreateInput`,
+# `CreateSceneItem`, and `SetSceneItemTransform` with `InputCreated` events.
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4898ab85ad8448288002"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"84ab493eee7e4898ab85ad844828...ut_capture"}]}},"op":7}' 
+[521 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateInput", "...neItemEnabled": true}}}' 
+[256 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"defaultInputSettings":{"cap..."InputCreated"},"op":5}' 
+[377 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"91416b98cff649d480eb2be9e9f7...ceneItemId":1}},"op":7}' 
+[216 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":1,"sceneItemIn...neItemCreated"},"op":5}' 
+[277 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":1,"sceneName":...eItemSelected"},"op":5}' 
+[176 bytes]
+19:10:52 obsdirector.scenes INFO created input 'Director Slides' (monitor_capture) in 'Director: Slides'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...undsHeight": 1080.0}}}}' 
+[354 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"608ad6b9de344672906ead9d2e6f...ItemTransform"},"op":7}' 
+[142 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...": "Director Camera"}}}' 
+[181 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"e94847269f90421dadf12ed5f1bb...etSceneItemId"},"op":7}' 
+[221 bytes]
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...425f81254dff4153b8f0"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"407836169566425f81254dff4153...or_capture"}]}},"op":7}' 
+[697 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateInput", "...neItemEnabled": true}}}' 
+[252 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"defaultInputSettings":{"act..."InputCreated"},"op":5}' 
+[451 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"7367e57f8972455688aed470dd21...ceneItemId":1}},"op":7}' 
+[216 bytes]
+19:10:52 obsdirector.scenes INFO created input 'Director Camera' (dshow_input) in 'Director: Camera'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...undsHeight": 1080.0}}}}' 
+[354 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":1,"sceneItemIn...neItemCreated"},"op":5}' 
+[277 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"01e66a74edca4c8095ae95ac205b...ItemTransform"},"op":7}' 
+[142 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...": "Director Slides"}}}' 
+[178 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"1522d398cb8a428ca349cfe8051a...etSceneItemId"},"op":7}' 
+[221 bytes]
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...414f996bd060946a69cb"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"fe8586a452ce414f996bd060946a...show_input"}]}},"op":7}' 
+[863 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...": "Director Slides"}}}' 
+[179 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[426 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":1,"sceneItemIn...neItemCreated"},"op":5}' 
+[274 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"3eb5a7289805448fb5904064da59...ceneItemId":1}},"op":7}' 
+[169 bytes]
+19:10:52 obsdirector.scenes INFO added existing input 'Director Slides' to 'Director: PiP'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...undsHeight": 1080.0}}}}' 
+[351 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"02b81685857e4f62ba9d0b96faad...ItemTransform"},"op":7}' 
+[142 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...": "Director Camera"}}}' 
+[178 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"598adee02c324e3bbbcfd78081fb...etSceneItemId"},"op":7}' 
+[221 bytes]
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4540ba920faa21572511"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"4e1bc25f413e4540ba920faa2157...show_input"}]}},"op":7}' 
+[863 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...": "Director Camera"}}}' 
+[179 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":2,"sceneItemIn...neItemCreated"},"op":5}' 
+[274 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"10eb842af3fa46589ca8287c4863...ceneItemId":2}},"op":7}' 
+[169 bytes]
+19:10:52 obsdirector.scenes INFO added existing input 'Director Camera' to 'Director: PiP'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...oundsHeight": 270.0}}}}' 
+[358 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"e7e0983db09245aa8873749a3354...ItemTransform"},"op":7}' 
+[142 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"... "Director BRB Text"}}}' 
+[180 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"102a03e050b94103bb4882d207d1...etSceneItemId"},"op":7}' 
+[221 bytes]
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4cf393c2525d5d5da9c3"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"3a13041ce3dd4cf393c2525d5d5d...show_input"}]}},"op":7}' 
+[863 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateInput", "...neItemEnabled": true}}}' 
+[339 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"defaultInputSettings":{"ali..."InputCreated"},"op":5}' 
+[727 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":1,"sceneItemIn...neItemCreated"},"op":5}' 
+[276 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"f116224e11b34b9186d8bb504932...ceneItemId":1}},"op":7}' 
+[216 bytes]
+19:10:52 obsdirector.scenes INFO created input 'Director BRB Text' (text_gdiplus_v3) in 'Director: BRB'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetSceneItemTra...oundsHeight": 324.0}}}}' 
+[358 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"8e7cd1b7aaf14cafa79af73a9520...ItemTransform"},"op":7}' 
+[142 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...ame": "Director Mic"}}}' 
+[178 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"9099c13df4014585b72509d58787...etSceneItemId"},"op":7}' 
+[221 bytes]
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4f18beed7d62abcacf9b"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"1ab6dbb949434f18beed7d62abca...xt_gdiplus"}]}},"op":7}' 
+[1038 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateInput", "...neItemEnabled": true}}}' 
+[258 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"f68d9924eb1d49528122bbaf968d...ceneItemId":2}},"op":7}' 
+[216 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"defaultInputSettings":{"dev..."InputCreated"},"op":5}' 
+[342 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":2,"sceneItemIn...neItemCreated"},"op":5}' 
+[274 bytes]
+19:10:52 obsdirector.scenes INFO created input 'Director Mic' (wasapi_input_capture) in 'Director: Slides'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...ame": "Director Mic"}}}' 
+[178 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":1,"sceneName":...eItemSelected"},"op":5}' 
+[176 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":1,"sceneName":...eItemSelected"},"op":5}' 
+[173 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":2,"sceneName":...eItemSelected"},"op":5}' 
+[173 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"ac11689bda6944899e62a69957bd...etSceneItemId"},"op":7}' 
+[221 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":1,"sceneName":...eItemSelected"},"op":5}' 
+[173 bytes]
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4428a58be5a60bcc917f"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"82ed6a50f7744428a58be5a60bcc...ut_capture"}]}},"op":7}' 
+[1219 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...ame": "Director Mic"}}}' 
+[179 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":2,"sceneItemIn...neItemCreated"},"op":5}' 
+[274 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"918facfb22004eea98f677d27cac...ceneItemId":2}},"op":7}' 
+[169 bytes]
+19:10:52 obsdirector.scenes INFO added existing input 'Director Mic' to 'Director: Camera'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...ame": "Director Mic"}}}' 
+[175 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"0a06fd5c7b6c45c4a1aae171c660...etSceneItemId"},"op":7}' 
+[221 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":2,"sceneName":...eItemSelected"},"op":5}' 
+[176 bytes]
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4ab3abeecf8bfa2ae108"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"a608e85361e64ab3abeecf8bfa2a...ut_capture"}]}},"op":7}' 
+[1219 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...ame": "Director Mic"}}}' 
+[176 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":3,"sceneItemIn...neItemCreated"},"op":5}' 
+[271 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"b5ec5b8c242c4db0b88fb0f81114...ceneItemId":3}},"op":7}' 
+[169 bytes]
+19:10:52 obsdirector.scenes INFO added existing input 'Director Mic' to 'Director: PiP'
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSceneItemId"...ame": "Director Mic"}}}' 
+[175 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"b4be577a264b48d48f463700ab76...etSceneItemId"},"op":7}' 
+[221 bytes]
+19:10:52 obsdirector.client DEBUG GetSceneItemId failed: code 600: No scene items were found in the specified scene by 
+that name or offset.
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetInputList", ...4b129dfd66ef8acf4258"}}' 
+[96 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"8eaa4f43d2a64b129dfd66ef8acf...ut_capture"}]}},"op":7}' 
+[1219 bytes]
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateSceneItem...ame": "Director Mic"}}}' 
+[176 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":2,"sceneItemIn...neItemCreated"},"op":5}' 
+[271 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"requestId":"d47da0c7705b4cb98e30ad082e92...ceneItemId":2}},"op":7}' 
+[169 bytes]
+19:10:52 obsdirector.scenes INFO added existing input 'Director Mic' to 'Director: BRB'
+
+# [7. SCENE SWITCH & TRANSITION EVENTS | SetCurrentProgramScene (op: 6)]
+# Switches active scene to `Director: PiP`, triggering `SceneTransitionStarted`
+# and `SceneTransitionEnded` (`op: 5`).
+19:10:52 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetCurrentProgr...me": "Director: PiP"}}}' 
+[153 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":2,"sceneName":...eItemSelected"},"op":5}' 
+[176 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[422 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":3,"sceneName":...eItemSelected"},"op":5}' 
+[173 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"transitionName":"Fade","tra...sitionStarted"},"op":5}' 
+[162 bytes]
+19:10:52 websockets.client DEBUG < TEXT '{"d":{"eventData":{"sceneItemId":2,"sceneName":...eItemSelected"},"op":5}' 
+[173 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"requestId":"6d12393e6bce4870bb26852e5619...tProgramScene"},"op":7}' 
+[143 bytes]
+19:10:53 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "SetCurrentProgr...me": "Director: PiP"}}}' 
+[153 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"transitionName":"Fade","tra...ansitionEnded"},"op":5}' 
+[160 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"requestId":"a2221725db5c447c9410b2e63e00...tProgramScene"},"op":7}' 
+[143 bytes]
+19:10:53 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetRecordStatus...464a934ce8aab435f3e5"}}' 
+[99 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"requestId":"b8fb8d9a5772464a934ce8aab435...00:00:00.000"}},"op":7}' 
+[262 bytes]
+
+# [8. RECORDING & CHAPTER MARKERS | StartRecord & CreateRecordChapter]
+# Starts OBS recording (`RecordStateChanged` -> `outputActive: true`) and
+# inserts the initial `"Start"` chapter marker via `CreateRecordChapter`.
+19:10:53 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "StartRecord", "...426ebc01569c96efae06"}}' 
+[95 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"requestId":"f234b816a3b1426ebc01569c96ef...:"StartRecord"},"op":7}' 
+[132 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[426 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"outputActive":false,"output...dStateChanged"},"op":5}' 
+[163 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"outputActive":true,"outputP...dStateChanged"},"op":5}' 
+[216 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[424 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[426 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[428 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[425 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputName":"Director BRB Te...ttingsChanged"},"op":5}' 
+[257 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[764 bytes]
+19:10:53 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetRecordStatus...4063b6394ee98803b96a"}}' 
+[99 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"requestId":"2d6561af00d24063b6394ee98803...00:00:00.000"}},"op":7}' 
+[261 bytes]
+19:10:53 obsdirector.director INFO start    scene=Director: PiP record=True
+19:10:53 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "CreateRecordCha...hapterName": "Start"}}}' 
+[144 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"requestId":"f5cefed91aec485e96835df7f359...RecordChapter"},"op":7}' 
+[140 bytes]
+19:10:53 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetRecordStatus...48a98e90eabf3b76c211"}}' 
+[99 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[767 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"requestId":"92af97ebb11148a98e90eabf3b76...00:00:00.000"}},"op":7}' 
+[261 bytes]
+19:10:53 obsdirector.director INFO chapter  title=Start
+commands: s=slides c=camera p=pip b=brb a=auto m=mark q=quit (then Enter)
+19:10:53 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"requestId":"e7459b5f773846d58e06f83747b8...rceScreenshot"},"op":7}' 
+[182 bytes]
+19:10:53 obsdirector.client DEBUG GetSourceScreenshot failed: code 702: Failed to render screenshot.
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[758 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[763 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[765 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[762 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[770 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[761 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[762 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[764 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[756 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:53 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[728 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[732 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[728 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[720 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"requestId":"d37c582fe73349dcb1fe5977d967...rceScreenshot"},"op":7}' 
+[182 bytes]
+19:10:54 obsdirector.client DEBUG GetSourceScreenshot failed: code 702: Failed to render screenshot.
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[728 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:54 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[746 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:55 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"requestId":"f38cbecfd8ea4a38a81178b710c9...rceScreenshot"},"op":7}' 
+[182 bytes]
+19:10:55 obsdirector.client DEBUG GetSourceScreenshot failed: code 702: Failed to render screenshot.
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[746 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[766 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[765 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[758 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[768 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[758 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[763 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[768 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[756 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[772 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[763 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[768 bytes]
+19:10:55 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[765 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[768 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[763 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[767 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[763 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[764 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[744 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:56 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"requestId":"24f6b0f1f08e4a6a9742960f0a16...rceScreenshot"},"op":7}' 
+[182 bytes]
+19:10:56 obsdirector.client DEBUG GetSourceScreenshot failed: code 702: Failed to render screenshot.
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[732 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[738 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[742 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[752 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[756 bytes]
+19:10:56 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[769 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[765 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[720 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetSourceScreen...", "imageWidth": 320}}}' 
+[194 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"requestId":"21974b5c804b492189a04d2bcdbf...rceScreenshot"},"op":7}' 
+[182 bytes]
+19:10:57 obsdirector.client DEBUG GetSourceScreenshot failed: code 702: Failed to render screenshot.
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[748 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[724 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:57 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[728 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[736 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[740 bytes]
+19:10:58 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "GetRecordStatus...48c2a3d10802c646caa6"}}' 
+[99 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"requestId":"56a5c0f0f33648c2a3d10802c646...00:00:04.066"}},"op":7}' 
+[270 bytes]
+
+# [10. STOP RECORDING & CLEAN SHUTDOWN | StopRecord & Close Code 1000]
+# Stops recording (`outputActive: false`), exits context manager, and
+# completes the RFC 6455 Close 1000 handshake cleanly.
+19:10:58 websockets.client DEBUG > TEXT '{"op": 6, "d": {"requestType": "StopRecord", "r...4931b0ecab5d55904d05"}}' 
+[94 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"requestId":"2dcff91f7d984931b0ecab5d5590...19-10-53.mp4"}},"op":7}' 
+[221 bytes]
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"outputActive":false,"output...dStateChanged"},"op":5}' 
+[163 bytes]
+19:10:58 obsdirector.director INFO stop     recording=C:/New folder/2026-12-05 19-10-53.mp4 
+duration=4.066
+19:10:58 obsdirector.director WARNING could not embed chapters: ffmpeg not found on PATH
+19:10:58 websockets.client DEBUG > CLOSE 1000 (OK) [2 bytes]
+19:10:58 websockets.client DEBUG = connection is CLOSING
+19:10:58 websockets.client DEBUG < TEXT '{"d":{"eventData":{"inputs":[{"inputLevelsMul":...tVolumeMeters"},"op":5}' 
+[757 bytes]
+19:10:58 websockets.client DEBUG < CLOSE 1000 (OK) [2 bytes]
+19:10:58 websockets.client DEBUG > EOF
+19:10:58 websockets.client DEBUG = connection is CLOSED
+{"session_dir": "sessions\\20261205-191053", "chapters": 1, "slides": 0, "switches": 0, "recording": "C:/New folder/2026-12-05 19-10-53.mp4", "duration": 4.066, "recording_with_chapters": null}
+============================================================================
